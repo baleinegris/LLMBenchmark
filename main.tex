@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Personal Benchmark Idea: Parlor Puzzles}
+\author{Oscar Heath}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+I have recently been playing the game \textbf{Blue Prince}, which features 120 really well designed logic puzzles called Parlor Room Puzzles. I thought it would be a very cool benchmark to test how well LLMs perform on these puzzles, as it tests their Inference-Time Learning abilities, as well as their capacity to perform logical reasoning. The puzzle is as follows:\\
+
+\textbf{When you enter the Parlor, there are three boxes, coloured blue, white, and black from left to right (their positions never change between puzzles). Each box has one or multiple statements on it. You only know that at least one box is True, and at least one box is False. Additionally, only one box contains gems. You only have one key, and your objective is to open the box with the gems.}
+(Note: the True box does not necessarily contain the gems)\\
+
+Given that all of the answers are documented online, I think it would be interesting to run the LLM through a suite of all 120 puzzles under different prompts and conditions, and see how they perform.
+
+\section{Example Prompts}
+Thinking allowed: \begin{verbatim}
+You are presented with three boxes, each with text written on it.
+One is blue, one is white, and one is black. The blue box is on
+the left, the white is in the center, and the black box is on the
+right. The rules of the game are as follows: at least one box has a
+true statement on it, and at least one box has a false statement.
+Only one box contains gems, the rest are empty. Which box has the
+gems in this case:
+
+Blue box: <insert blue box statement>
+
+White box: <insert white box statement>
+
+Black box: <insert black box statement>
+
+You may think about it, but the last word of your response must 
+be either "White", "Black", or "Blue", indicating your response.
+\end{verbatim}
+No thinking allowed: 
+\begin{verbatim}
+(same as previous, up until last sentence)
+Respond only "White”, "Black”, or "Blue””
+\end{verbatim}
+(this may not work on some models like Claude which think anyway, but we could use their next-word distribution to determine the answer?)\\
+
+When I quickly tested it out (Gemini 3 Fast), I found that responses for the second prompt were no better than random, and that the responses to the first prompt were usually correct. This implies that the logical reasoning is constructed during the autoregressive decoder phase, and not in the encoding of the prompt itself. This could have serious implications for the use of encoder-only transformers in fields like Natural Language Inference, which tries to model logical implication.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{example_puzzle.png}
+    \caption{An example of a Parlor Puzzle (solution: Black box)}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Possible Benchmark Conditions}
+As mentioned, I would like to see if the models can solve the puzzle with only one output (it seemed like they couldn't). However, it's possible that given multiple puzzles in a row with feedback (i.e. Your answer to the previous puzzle was incorrect. Here is the next puzzle...), they would perform better. Also, we could compare zero-shot, one-shot, and few-shot prompts.
+\end{document}
